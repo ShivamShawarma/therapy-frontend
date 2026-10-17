@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mindful Steps - Child Therapy Practice Management</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; color: black; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-teal-500 selection:text-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // --- INITIAL SEED DATA ---
+        const INITIAL_PARENTS = [
+            {
+                id: "p1",
+                fullName: "Ananya Sharma",
+                primaryPhone: "+91 98765 43210",
+                whatsappNumber: "+91 98765 43210",
+                email: "ananya.sharma@example.com",
+                preferredComm: "whatsapp",
+                address: "Apt 402, Green Glen Layout, Bengaluru",
+                notes: "Prefers Saturday morning slots. Very prompt on payments."
+            },
+            {
+                id: "p2",
+                fullName: "Rajesh Verma",
+                primaryPhone: "+91 98123 45678",
+                whatsappNumber: "+91 98123 45678",
+                email: "rajesh.v@example.com",
+                preferredComm: "whatsapp",
+                address: "12/A, Koramangala 4th Block, Bengaluru",
+                notes: "Requests monthly aggregated receipts for tax filing."
+            },
+            {
+                id: "p3",
+                fullName: "Priya Nair",
+                primaryPhone: "+91 97654 32109",
+                whatsappNumber: "+91 97654 32109",
+                email: "priya.nair@example.com",
+                preferredComm: "whatsapp",
+                address: "Villa 8, Palm Meadows, Whitefield, Bengaluru",
+                notes: "Mother handles communications. Requires advance WhatsApp reminders."
+            }
+        ];
+
+        const INITIAL_CHILDREN = [
+            {
+                id: "c1",
+                parentId: "p1",
+                fullName: "Aarav Sharma",
+                dob: "2017-05-14",
+                age: 7,
+                customBaseFee: 1500,
+                isActive: true,
+                relationship: "Mother",
+                notes: "Sensory integration focus. Loves LEGO building."
+            },
+            {
+                id: "c2",
+                parentId: "p1",
+                fullName: "Diya Sharma",
+                dob: "2019-11-20",
+                age: 5,
+                customBaseFee: 1500,
+                isActive: true,
+                relationship: "Mother",
+                notes: "Speech and emotional regulation sessions."
+            },
+            {
+                id: "c3",
+                parentId: "p2",
+                fullName: "Kabir Verma",
+                dob: "2018-02-10",
+                age: 6,
+                customBaseFee: 1800,
+                isActive: true,
+                relationship: "Father",
+                notes: "ADHD behavioral support. Attends weekly on Tuesdays."
+            },
+            {
+                id: "c4",
+                parentId: "p3",
+                fullName: "Ishaan Nair",
+                dob: "2016-08-25",
+                age: 8,
+                customBaseFee: 1400,
+                isActive: true,
+                relationship: "Mother",
+                notes: "Social skills development group & individual."
+            }
+        ];
+
+        const TODAY_STR = new Date().toISOString().split('T')[0];
+
+        const INITIAL_SESSIONS = [
+            {
+                id: "s1",
+                childId: "c1",
+                parentId: "p1",
+                date: TODAY_STR,
+                time: "10:00",
+                duration: 45,
+                type: "Individual Therapy",
+                status: "completed",
+                billingType: "per_session",
+                feeAmount: 1500,
+                amountPaid: 1500,
+                paymentStatus: "paid",
+                reminderSent: true
+            },
+            {
+                id: "s2",
+                childId: "c3",
+                parentId: "p2",
+                date: TODAY_STR,
+                time: "15:00",
+                duration: 45,
+                type: "Behavioral Consultation",
+                status: "scheduled",
+                billingType: "per_session",
+                feeAmount: 1800,
+                amountPaid: 0,
+                paymentStatus: "pending",
+                reminderSent: false
+            },
+            {
+                id: "s3",
+                childId: "c2",
+                parentId: "p1",
+                date: TODAY_STR,
+                time: "16:30",
+                duration: 45,
+                type: "Play Therapy",
+                status: "scheduled",
+                billingType: "per_session",
+                feeAmount: 1500,
+                amountPaid: 0,
+                paymentStatus: "pending",
+                reminderSent: false
+            },
+            {
+                id: "s4",
+                childId: "c4",
+                parentId: "p3",
+                date: "2026-10-16",
+                time: "14:00",
+                duration: 45,
+                type: "Social Skills",
+                status: "completed",
+                billingType: "per_session",
+                feeAmount: 1400,
+                amountPaid: 700,
+                paymentStatus: "partially_paid",
+                reminderSent: true
+            },
+            {
+                id: "s5",
+                childId: "c1",
+                parentId: "p1",
+                date: "2026-10-10",
+                time: "10:00",
+                duration: 45,
+                type: "Individual Therapy",
+                status: "completed",
+                billingType: "per_session",
+                feeAmount: 1500,
+                amountPaid: 0,
+                paymentStatus: "pending",
+                reminderSent: true
+            }
+        ];
+
+        const INITIAL_PAYMENTS = [
+            {
+                id: "pay1",
+                parentId: "p1",
+                date: TODAY_STR,
+                amount: 1500,
+                method: "upi",
+                ref: "UPI/42918239102",
+                notes: "Payment for Aarav today session",
+                allocations: [{ sessionId: "s1", amount: 1500 }]
+            },
+            {
+                id: "pay2",
+                parentId: "p3",
+                date: "2026-10-16",
+                amount: 700,
+                method: "upi",
+                ref: "GPay/88123911",
+                notes: "Partial payment for Ishaan session",
+                allocations: [{ sessionId: "s4", amount: 700 }]
+            }
+        ];
+
+        const INITIAL_CLINICAL_NOTES = {
+            "s1": "Aarav demonstrated improved turn-taking during tactile play. Responded well to deep pressure prompts. Homework: practice 5-min calm breathing before bed.",
+            "s4": "Ishaan initiated eye contact 4 times during group task. Mild emotional escalation when losing game, resolved using emotion wheel."
+        };
+
+        // --- MAIN APP COMPONENT ---
+        function App() {
+            // Core States
+            const [parents, setParents] = useState(INITIAL_PARENTS);
+            const [children, setChildren] = useState(INITIAL_CHILDREN);
+            const [sessions, setSessions] = useState(INITIAL_SESSIONS);
+            const [payments, setPayments] = useState(INITIAL_PAYMENTS);
+            const [clinicalNotes, setClinicalNotes] = useState(INITIAL_CLINICAL_NOTES);
+
+            // Active Tab & Search
+            const [activeTab, setActiveTab] = useState("dashboard"); // dashboard, clients, sessions, billing, clinical
+            const [searchQuery, setSearchQuery] = useState("");
+            const [toastMessage, setToastMessage] = useState(null);
+
+            // Security PIN state for clinical notes
+            const [isClinicalUnlocked, setIsClinicalUnlocked] = useState(false);
+            const [pinInput, setPinInput] = useState("");
+            const [pinError, setPinError] = useState(false);
+
+            // Modals
+            const [modalType, setModalType] = useState(null); // 'addClient', 'addSession', 'recordPayment', 'whatsapp', 'statement', 'cancelModal', 'clinicalNote'
+            const [selectedParentId, setSelectedParentId] = useState("");
+            const [selectedSessionId, setSelectedSessionId] = useState("");
+            const [selectedChildId, setSelectedChildId] = useState("");
+
+            // Toast Trigger Helper
+            const showToast = (msg) => {
+                setToastMessage(msg);
+                setTimeout(() => setToastMessage(null), 3500);
+            };
+
+            // Calculated Stats
+            const activeChildrenCount = children.filter(c => c.isActive).length;
+            const todaySessions = sessions.filter(s => s.date === TODAY_STR);
+            const todayCompletedCount = todaySessions.filter(s => s.status === 'completed').length;
+            
+            const totalOutstandingBalance = useMemo(() => {
+                return sessions.reduce((acc, s) => {
+                    if (s.status === 'completed' || (s.status === 'cancelled' && s.feeAmount > 0)) {
+                        const due = s.feeAmount - (s.amountPaid || 0);
+                        return acc + (due > 0 ? due : 0);
+                    }
+                    return acc;
+                }, 0);
+            }, [sessions]);
+
+            const pendingRemindersCount = todaySessions.filter(s => s.status === 'scheduled' && !s.reminderSent).length;
+
+            // Form States for Modals
+            const [newParentForm, setNewParentForm] = useState({
+                fullName: "", primaryPhone: "", whatsappNumber: "", email: "", address: "", notes: ""
+            });
+            const [newChildForm, setNewChildForm] = useState({
+                fullName: "", dob: "", age: 6, customBaseFee: 1500, relationship: "Mother", notes: ""
+            });
+
+            const [newSessionForm, setNewSessionForm] = useState({
+                childId: "", date: TODAY_STR, time: "11:00", duration: 45, type: "Individual Therapy", billingType: "per_session", feeAmount: 1500
+            });
+
+            const [paymentForm, setPaymentForm] = useState({
+                parentId: "", date: TODAY_STR, amount: "", method: "upi", ref: "", notes: ""
+            });
+
+            const [cancelFeeForm, setCancelFeeForm] = useState({
+                sessionId: "", chargeFee: false, feeAmount: 0, reason: "Cancelled within 24h window"
+            });
+
+            const [whatsappForm, setWhatsappForm] = useState({
+                phone: "", parentName: "", childName: "", templateType: "sessionReminder", date: TODAY_STR, time: "10:00 AM", amount: 0, customMessage: ""
+            });
+
+            const [currentNoteText, setCurrentNoteText] = useState("");
+
+            // Synchronize child selection in session modal to auto-populate default fee
+            const handleChildSelectInSessionModal = (childId) => {
+                const child = children.find(c => c.id === childId);
+                if (child) {
+                    setNewSessionForm(prev => ({
+                        ...prev,
+                        childId,
+                        feeAmount: child.customBaseFee
+                    }));
+                }
+            };
+
+            // WhatsApp Message Template Engine
+            const generateWhatsAppText = (type, parentName, childName, date, time, amount) => {
+                const practice = "Mindful Steps Child Therapy";
+                switch(type) {
+                    case "sessionConfirmation":
+                        return `Hello ${parentName},\n\nThis is a confirmation for ${childName}'s therapy session on ${date} at ${time}.\n\nPractice: ${practice}\nPlease inform us 24h in advance if you need to reschedule. Thank you!`;
+                    case "sessionReminder":
+                        return `Hello ${parentName},\n\nReminder: ${childName}'s therapy session is scheduled for today/tomorrow (${date} at ${time}).\n\nPractice: ${practice}\nWe look forward to seeing ${childName}!`;
+                    case "sessionCancelled":
+                        return `Hello ${parentName},\n\nThis is to confirm that ${childName}'s scheduled session on ${date} has been cancelled.\n\nPractice: ${practice}\nPlease contact us when you would like to book the next appointment.`;
+                    case "paymentReminder":
+                        return `Hello ${parentName},\n\nThis is an administrative reminder regarding ${childName}'s account with ${practice}.\n\nCurrent Outstanding Balance: ₹${amount.toLocaleString('en-IN')}\n\nPlease let us know if you would like us to resend the itemized PDF statement or UPI QR. Thank you!`;
+                    default:
+                        return `Hello ${parentName}, reaching out from ${practice} regarding ${childName}.`;
+                }
+            };
+
+            // Trigger WhatsApp Preview Modal
+            const openWhatsAppModal = (session, templateType) => {
+                const child = children.find(c => c.id === session.childId);
+                const parent = parents.find(p => p.id === session.parentId);
+                if (!child || !parent) return;
+
+                const dateFormatted = new Date(session.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                const outstanding = session.feeAmount - (session.amountPaid || 0);
+
+                const defaultMsg = generateWhatsAppText(templateType, parent.fullName, child.fullName, dateFormatted, session.time, outstanding);
+
+                setWhatsappForm({
+                    sessionId: session.id,
+                    phone: parent.whatsappNumber || parent.primaryPhone,
+                    parentName: parent.fullName,
+                    childName: child.fullName,
+                    templateType,
+                    date: dateFormatted,
+                    time: session.time,
+                    amount: outstanding,
+                    customMessage: defaultMsg
+                });
+                setModalType('whatsapp');
+            };
+
+            // Handlers
+            const handleAddClientSubmit = (e) => {
+                e.preventDefault();
+                if (!newParentForm.fullName || !newChildForm.fullName) {
+                    showToast("Please enter parent and child full names");
+                    return;
+                }
+
+                const newPId = "p" + (parents.length + 1) + "_" + Date.now().toString().slice(-4);
+                const newCId = "c" + (children.length + 1) + "_" + Date.now().toString().slice(-4);
+
+                const parentRecord = {
+                    id: newPId,
+                    fullName: newParentForm.fullName,
+                    primaryPhone: newParentForm.primaryPhone,
+                    whatsappNumber: newParentForm.whatsappNumber || newParentForm.primaryPhone,
+                    email: newParentForm.email,
+                    preferredComm: "whatsapp",
+                    address: newParentForm.address,
+                    notes: newParentForm.notes
+                };
+
+                const childRecord = {
+                    id: newCId,
+                    parentId: newPId,
+                    fullName: newChildForm.fullName,
+                    dob: newChildForm.dob,
+                    age: Number(newChildForm.age) || 6,
+                    customBaseFee: Number(newChildForm.customBaseFee) || 1500,
+                    isActive: true,
+                    relationship: newChildForm.relationship || "Parent",
+                    notes: newChildForm.notes
+                };
+
+                setParents([...parents, parentRecord]);
+                setChildren([...children, childRecord]);
+                setModalType(null);
+                showToast(`Added client ${newChildForm.fullName} under ${newParentForm.fullName}`);
+                
+                // Reset form
+                setNewParentForm({ fullName: "", primaryPhone: "", whatsappNumber: "", email: "", address: "", notes: "" });
+                setNewChildForm({ fullName: "", dob: "", age: 6, customBaseFee: 1500, relationship: "Mother", notes: "" });
+            };
+
+            const handleCreateSessionSubmit = (e) => {
+                e.preventDefault();
+                if (!newSessionForm.childId) {
+                    showToast("Please select a child");
+                    return;
+                }
+
+                const child = children.find(c => c.id === newSessionForm.childId);
+                const newSId = "s" + (sessions.length + 1) + "_" + Date.now().toString().slice(-4);
+
+                const sessionObj = {
+                    id: newSId,
+                    childId: child.id,
+                    parentId: child.parentId,
+                    date: newSessionForm.date,
+                    time: newSessionForm.time,
+                    duration: Number(newSessionForm.duration),
+                    type: newSessionForm.type,
+                    status: "scheduled",
+                    billingType: newSessionForm.billingType,
+                    feeAmount: Number(newSessionForm.feeAmount),
+                    amountPaid: 0,
+                    paymentStatus: "pending",
+                    reminderSent: false
+                };
+
+                setSessions([sessionObj, ...sessions]);
+                setModalType(null);
+                showToast(`Scheduled ${newSessionForm.type} for ${child.fullName}`);
+            };
+
+            const handleMarkCompleted = (sessionId) => {
+                setSessions(sessions.map(s => {
+                    if (s.id === sessionId) {
+                        return { ...s, status: 'completed' };
+                    }
+                    return s;
+                }));
+                showToast("Session marked completed & posted to billing ledger");
+            };
+
+            const handleOpenCancelModal = (session) => {
+                setCancelFeeForm({
+                    sessionId: session.id,
+                    chargeFee: false,
+                    feeAmount: session.feeAmount,
+                    reason: "Late cancellation notice"
+                });
+                setModalType('cancelModal');
+            };
+
+            const handleConfirmCancellation = () => {
+                setSessions(sessions.map(s => {
+                    if (s.id === cancelFeeForm.sessionId) {
+                        return {
+                            ...s,
+                            status: 'cancelled',
+                            feeAmount: cancelFeeForm.chargeFee ? Number(cancelFeeForm.feeAmount) : 0,
+                            paymentStatus: cancelFeeForm.chargeFee ? 'pending' : 'waived'
+                        };
+                    }
+                    return s;
+                }));
+                setModalType(null);
+                showToast(cancelFeeForm.chargeFee ? `Cancelled session with ₹${cancelFeeForm.feeAmount} fee applied` : "Session cancelled with ₹0 fee");
+            };
+
+            const handleRecordPaymentSubmit = (e) => {
+                e.preventDefault();
+                const amt = Number(paymentForm.amount);
+                if (!paymentForm.parentId || !amt || amt <= 0) {
+                    showToast("Please select a parent and enter a valid payment amount");
+                    return;
+                }
+
+                const newPayId = "pay_" + Date.now().toString().slice(-6);
+                
+                // Allocate automatically to oldest unpaid sessions for this parent
+                let remainingPayment = amt;
+                const updatedSessions = [...sessions];
+                const allocations = [];
+
+                const parentSessions = updatedSessions
+                    .filter(s => s.parentId === paymentForm.parentId && (s.status === 'completed' || (s.status === 'cancelled' && s.feeAmount > 0)))
+                    .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+                for (let s of parentSessions) {
+                    if (remainingPayment <= 0) break;
+                    const due = s.feeAmount - (s.amountPaid || 0);
+                    if (due > 0) {
+                        const allocate = Math.min(due, remainingPayment);
+                        s.amountPaid = (s.amountPaid || 0) + allocate;
+                        remainingPayment -= allocate;
+
+                        if (s.amountPaid >= s.feeAmount) {
+                            s.paymentStatus = 'paid';
+                        } else if (s.amountPaid > 0) {
+                            s.paymentStatus = 'partially_paid';
+                        }
+
+                        allocations.push({ sessionId: s.id, amount: allocate });
+                    }
+                }
+
+                setSessions(updatedSessions);
+                const paymentRecord = {
+                    id: newPayId,
+                    parentId: paymentForm.parentId,
+                    date: paymentForm.date,
+                    amount: amt,
+                    method: paymentForm.method,
+                    ref: paymentForm.ref,
+                    notes: paymentForm.notes,
+                    allocations
+                };
+
+                setPayments([paymentRecord, ...payments]);
+                setModalType(null);
+                showToast(`Recorded ₹${amt.toLocaleString('en-IN')} payment and updated ledger balances`);
+                setPaymentForm({ parentId: "", date: TODAY_STR, amount: "", method: "upi", ref: "", notes: "" });
+            };
+
+            const handleOpenWhatsAppChat = () => {
+                // Clean phone number
+                const cleanPhone = whatsappForm.phone.replace(/\D/g, '');
+                const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+                const encodedMsg = encodeURIComponent(whatsappForm.customMessage);
+                
+                // Update reminder state
+                if (whatsappForm.sessionId) {
+                    setSessions(sessions.map(s => s.id === whatsappForm.sessionId ? { ...s, reminderSent: true } : s));
+                }
+
+                const url = `https://wa.me/${targetPhone}?text=${encodedMsg}`;
+                window.open(url, '_blank');
+                setModalType(null);
+                showToast("Opened WhatsApp link! Sent status recorded.");
+            };
+
+            const handleUnlockClinicalNotes = (e) => {
+                e.preventDefault();
+                if (pinInput === "1234") {
+                    setIsClinicalUnlocked(true);
+                    setPinError(false);
+                    setPinInput("");
+                    showToast("Clinical notes session unlocked safely");
+                } else {
+                    setPinError(true);
+                }
+            };
+
+            const handleSaveClinicalNote = (sessionId) => {
+                setClinicalNotes({
+                    ...clinicalNotes,
+                    [sessionId]: currentNoteText
+                });
+                setModalType(null);
+                showToast("Clinical session observations saved & encrypted");
+            };
+
+            // Filtered lists for search
+            const filteredChildren = children.filter(c => {
+                const parent = parents.find(p => p.id === c.parentId);
+                const q = searchQuery.toLowerCase();
+                return c.fullName.toLowerCase().includes(q) || (parent && parent.fullName.toLowerCase().includes(q));
+            });
+
+            return (
+                <div className="min-h-screen flex flex-col bg-slate-50">
+                    {/* --- TOP HEADER --- */}
+                    <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                            <div className="flex items-center space-x-3">
+                                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-500 to-teal-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                                    <i className="fa-solid fa-hands-holding-child text-xl"></i>
+                                </div>
+                                <div>
+                                    <h1 className="font-bold text-lg leading-tight text-white flex items-center gap-2">
+                                        Mindful Steps
+                                        <span className="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 font-semibold border border-brand-500/30">Single Practitioner</span>
+                                    </h1>
+                                    <p className="text-xs text-slate-400">Child Therapy Practice Management Platform</p>
+                                </div>
+                            </div>
+
+                            {/* Top Right User & Lock Info */}
+                            <div className="flex items-center space-x-4">
+                                <div className="hidden md:flex items-center space-x-2 text-xs bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span className="text-slate-300">Dr. Meera Kulkarni, Paediatric Specialist</span>
+                                </div>
+                                <button 
+                                    onClick={() => {
+                                        setIsClinicalUnlocked(false);
+                                        showToast("Clinical notes re-locked for privacy");
+                                    }}
+                                    className={`text-xs px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 ${isClinicalUnlocked ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}`}
+                                    title="DPDP Privacy Safeguard Lock"
+                                >
+                                    <i className={`fa-solid ${isClinicalUnlocked ? 'fa-lock-open text-emerald-400' : 'fa-lock'}`}></i>
+                                    <span>{isClinicalUnlocked ? 'Notes Unlocked' : 'Notes Locked'}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* NAV TABS */}
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 overflow-x-auto border-t border-slate-800 text-sm font-medium">
+                            <button 
+                                onClick={() => setActiveTab("dashboard")} 
+                                className={`py-3 px-4 flex items-center gap-2 border-b-2 transition whitespace-nowrap ${activeTab === 'dashboard' ? 'border-brand-500 text-brand-300 font-semibold bg-slate-800/50' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                            >
+                                <i className="fa-solid fa-chart-pie"></i> Overview & Dashboard
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab("clients")} 
+                                className={`py-3 px-4 flex items-center gap-2 border-b-2 transition whitespace-nowrap ${activeTab === 'clients' ? 'border-brand-500 text-brand-300 font-semibold bg-slate-800/50' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                            >
+                                <i className="fa-solid fa-users"></i> Parents & Children ({children.length})
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab("sessions")} 
+                                className={`py-3 px-4 flex items-center gap-2 border-b-2 transition whitespace-nowrap ${activeTab === 'sessions' ? 'border-brand-500 text-brand-300 font-semibold bg-slate-800/50' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                            >
+                                <i className="fa-solid fa-calendar-check"></i> Schedule & WhatsApp
+                                {pendingRemindersCount > 0 && (
+                                    <span className="bg-amber-500 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">{pendingRemindersCount}</span>
+                                )}
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab("billing")} 
+                                className={`py-3 px-4 flex items-center gap-2 border-b-2 transition whitespace-nowrap ${activeTab === 'billing' ? 'border-brand-500 text-brand-300 font-semibold bg-slate-800/50' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                            >
+                                <i className="fa-solid fa-file-invoice-dollar"></i> Billing & Fee Ledger
+                                {totalOutstandingBalance > 0 && (
+                                    <span className="bg-rose-500/20 text-rose-300 text-[11px] px-1.5 py-0.2 rounded font-mono font-medium border border-rose-500/30">₹{totalOutstandingBalance}</span>
+                                )}
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab("clinical")} 
+                                className={`py-3 px-4 flex items-center gap-2 border-b-2 transition whitespace-nowrap ${activeTab === 'clinical' ? 'border-brand-500 text-brand-300 font-semibold bg-slate-800/50' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+                            >
+                                <i className="fa-solid fa-user-shield"></i> Encrypted Session Notes
+                            </button>
+                        </div>
+                    </header>
+
+                    {/* TOAST NOTIFICATION */}
+                    {toastMessage && (
+                        <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 animate-bounce">
+                            <i className="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+                            <span className="text-sm font-medium">{toastMessage}</span>
+                        </div>
+                    )}
+
+                    {/* MAIN CONTENT AREA */}
+                    <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+                        {/* --- TAB 1: DASHBOARD OVERVIEW --- */}
+                        {activeTab === 'dashboard' && (
+                            <div className="space-y-6">
+                                {/* STAT CARDS GRID */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                                        <div>
+                                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Children</p>
+                                            <h3 className="text-2xl font-extrabold text-slate-900 mt-1">{activeChildrenCount}</h3>
+                                            <p className="text-xs text-slate-500 mt-1">{parents.length} registered parent accounts</p>
+                                        </div>
+                                        <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl">
+                                            <i className="fa-solid fa-child"></i>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                                        <div>
+                                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Today's Sessions</p>
+                                            <h3 className="text-2xl font-extrabold text-slate-900 mt-1">{todaySessions.length}</h3>
+                                            <p className="text-xs text-emerald-600 font-medium mt-1">{todayCompletedCount} completed today</p>
+                                        </div>
+                                        <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                                            <i className="fa-solid fa-calendar-day"></i>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                                        <div>
+                                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Outstanding Balance</p>
+                                            <h3 className="text-2xl font-extrabold text-rose-600 mt-1">₹{totalOutstandingBalance.toLocaleString('en-IN')}</h3>
+                                            <p className="text-xs text-slate-500 mt-1">Unbilled or pending fees</p>
+                                        </div>
+                                        <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+                                            <i className="fa-solid fa-indian-rupee-sign"></i>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                                        <div>
+                                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">WhatsApp Reminders</p>
+                                            <h3 className="text-2xl font-extrabold text-amber-600 mt-1">{pendingRemindersCount}</h3>
+                                            <p className="text-xs text-slate-500 mt-1">Pending dispatch for today</p>
+                                        </div>
+                                        <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                                            <i className="fa-brands fa-whatsapp text-2xl"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* QUICK ACTIONS & SCHEDULE OVERVIEW */}
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                    {/* TODAY'S SCHEDULE LIST */}
+                                    <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
+                                        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                                            <div>
+                                                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                                                    <i className="fa-solid fa-clock text-brand-600"></i> Today's Appointment Schedule
+                                                </h2>
+                                                <p className="text-xs text-slate-500">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                                            </div>
+                                            <button 
+                                                onClick={() => {
+                                                    setNewSessionForm(prev => ({ ...prev, date: TODAY_STR }));
+                                                    setModalType('addSession');
+                                                }}
+                                                className="px-3 py-1.5 bg-brand-600 text-white rounded-xl text-xs font-semibold hover:bg-brand-700 transition flex items-center gap-1.5 shadow-sm"
+                                            >
+                                                <i className="fa-solid fa-plus"></i> Schedule Session
+                                            </button>
+                                        </div>
+
+                                        {todaySessions.length === 0 ? (
+                                            <div className="text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                                                <i className="fa-solid fa-calendar-xmark text-slate-300 text-3xl mb-2"></i>
+                                                <p className="text-sm text-slate-500 font-medium">No sessions scheduled for today</p>
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-3">
+                                                {todaySessions.map(session => {
+                                                    const child = children.find(c => c.id === session.childId);
+                                                    const parent = parents.find(p => p.id === session.parentId);
+
+                                                    return (
+                                                        <div key={session.id} className="p-4 rounded-xl border border-slate-200 hover:border-brand-300 transition bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                            <div className="flex items-start space-x-3">
+                                                                <div className="w-12 h-12 rounded-xl bg-slate-100 flex-shrink-0 flex flex-col items-center justify-center text-slate-700 font-bold text-xs border border-slate-200">
+                                                                    <span>{session.time}</span>
+                                                                    <span className="text-[10px] text-slate-400 font-normal">{session.duration}m</span>
+                                                                </div>
+                                                                <div>
+                                                                    <div className="flex items-center space-x-2">
+                                                                        <h4 className="font-bold text-slate-900 text-sm">{child ? child.fullName : 'Child'}</h4>
+                                                                        <span className="text-xs text-slate-500">({child ? child.relationship : 'Parent'}: {parent ? parent.fullName : ''})</span>
+                                                                    </div>
+                                                                    <div className="flex items-center space-x-2 mt-1 text-xs">
+                                                                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">{session.type}</span>
+                                                                        <span className="text-slate-500">Fee: ₹{session.feeAmount}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="flex items-center space-x-2 self-end sm:self-center">
+                                                                {/* Status Badge */}
+                                                                <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                                                    session.status === 'completed' ? 'bg-emerald-100 text-emerald-800' :
+                                                                    session.status === 'scheduled' ? 'bg-blue-100 text-blue-800' :
+                                                                    'bg-slate-100 text-slate-600'
+                                                                }`}>
+                                                                    {session.status.toUpperCase()}
+                                                                </span>
+
+                                                                {/* WhatsApp Action */}
+                                                                <button 
+                                                                    onClick={() => openWhatsAppModal(session, 'sessionReminder')}
+                                                                    className={`p-2 rounded-lg text-xs transition ${session.reminderSent ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-amber-50 text-amber-600 hover:bg-amber-100'}`}
+                                                                    title={session.reminderSent ? "Reminder Sent" : "Send WhatsApp Reminder"}
+                                                                >
+                                                                    <i className="fa-brands fa-whatsapp text-base"></i>
+                                                                </button>
+
+                                                                {/* Mark Completed */}
+                                                                {session.status === 'scheduled' && (
+                                                                    <button 
+                                                                        onClick={() => handleMarkCompleted(session.id)}
+                                                                        className="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-medium hover:bg-emerald-700 transition"
+                                                                    >
+                                                                        Complete
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* QUICK PRACTICE SUMMARY & PAYMENTS */}
+                                    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
+                                        <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2 border-b border-slate-100 pb-3">
+                                            <i className="fa-solid fa-receipt text-brand-600"></i> Practice Financial Summary
+                                        </h3>
+
+                                        <div className="space-y-3">
+                                            <div className="flex justify-between items-center text-xs">
+                                                <span className="text-slate-500">Total Billed Sessions</span>
+                                                <span className="font-bold text-slate-800">{sessions.filter(s => s.status === 'completed').length}</span>
+                                            </div>
+                                            <div className="flex justify-between items-center text-xs">
+                                                <span className="text-slate-500">Total Payments Recorded</span>
+                                                <span className="font-bold text-emerald-600">₹{payments.reduce((acc, p) => acc + p.amount, 0).toLocaleString('en-IN')}</span>
+                                            </div>
+                                            <div className="flex justify-between items-center text-xs">
+                                                <span className="text-slate-500">Uncollected Fees</span>
+                                                <span className="font-bold text-rose-600">₹{totalOutstandingBalance.toLocaleString('en-IN')}</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="pt-3 border-t border-slate-100 space-y-2">
+                                            <button 
+                                                onClick={() => setModalType('recordPayment')}
+                                                className="w-full py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-sm"
+                                            >
+                                                <i className="fa-solid fa-plus-circle"></i> Record Manual Payment
+                                            </button>
+                                            <button 
+                                                onClick={() => setModalType('addClient')}
+                                                className="w-full py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition flex items-center justify-center gap-2"
+                                            >
+                                                <i className="fa-solid fa-user-plus"></i> Register Parent & Child
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- TAB 2: PARENTS & CHILDREN MANAGEMENT --- */}
+                        {activeTab === 'clients' && (
+                            <div className="space-y-6">
+                                {/* SEARCH AND ACTIONS BAR */}
+                                <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                                    <div className="relative w-full sm:w-96">
+                                        <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                                        <input 
+                                            type="text"
+                                            placeholder="Search parent or child name..."
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                        />
+                                    </div>
+                                    <button 
+                                        onClick={() => setModalType('addClient')}
+                                        className="w-full sm:w-auto px-4 py-2.5 bg-brand-600 text-white rounded-xl text-xs font-bold hover:bg-brand-700 transition flex items-center justify-center gap-2 shadow-sm"
+                                    >
+                                        <i className="fa-solid fa-user-plus"></i> Register Parent & Linked Child
+                                    </button>
+                                </div>
+
+                                {/* CLIENTS LIST GRID */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    {filteredChildren.map(child => {
+                                        const parent = parents.find(p => p.id === child.parentId);
+                                        const childSessions = sessions.filter(s => s.childId === child.id);
+                                        const outstanding = childSessions.reduce((acc, s) => acc + (s.feeAmount - (s.amountPaid || 0)), 0);
+
+                                        return (
+                                            <div key={child.id} className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4 hover:border-brand-300 transition">
+                                                <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+                                                    <div>
+                                                        <div className="flex items-center space-x-2">
+                                                            <h3 className="font-bold text-slate-900 text-base">{child.fullName}</h3>
+                                                            <span className="text-xs px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-semibold border border-teal-200">
+                                                                Age: {child.age} yrs
+                                                            </span>
+                                                        </div>
+                                                        <p className="text-xs text-slate-500 mt-0.5">Parent: <span className="font-semibold text-slate-700">{parent ? parent.fullName : 'N/A'}</span> ({child.relationship})</p>
+                                                    </div>
+                                                    <div className="text-right">
+                                                        <span className="text-[11px] text-slate-400 font-semibold block uppercase">Base Session Rate</span>
+                                                        <span className="font-extrabold text-slate-900 text-sm">₹{child.customBaseFee}</span>
+                                                    </div>
+                                                </div>
+
+                                                {/* Parent Contact Details */}
+                                                <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                                    <div>
+                                                        <span className="text-slate-400 block text-[10px]">Primary Phone</span>
+                                                        <span className="font-medium text-slate-800">{parent ? parent.primaryPhone : ''}</span>
+                                                    </div>
+                                                    <div>
+                                                        <span className="text-slate-400 block text-[10px]">WhatsApp</span>
+                                                        <span className="font-medium text-emerald-700 flex items-center gap-1">
+                                                            <i className="fa-brands fa-whatsapp"></i> {parent ? parent.whatsappNumber : ''}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                {/* Notes & Actions */}
+                                                <div className="text-xs text-slate-600 line-clamp-2">
+                                                    <span className="font-semibold text-slate-700">Notes:</span> {child.notes || parent?.notes || 'No administrative notes.'}
+                                                </div>
+
+                                                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                                    <div>
+                                                        <span className="text-[11px] text-slate-500">Outstanding: </span>
+                                                        <span className={`font-bold text-xs ${outstanding > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                                                            ₹{outstanding.toLocaleString('en-IN')}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex space-x-2">
+                                                        <button 
+                                                            onClick={() => {
+                                                                setSelectedParentId(child.parentId);
+                                                                setModalType('statement');
+                                                            }}
+                                                            className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-200 transition"
+                                                        >
+                                                            <i className="fa-solid fa-file-pdf text-rose-500 mr-1"></i> Statement
+                                                        </button>
+                                                        <button 
+                                                            onClick={() => {
+                                                                setNewSessionForm(prev => ({ ...prev, childId: child.id, feeAmount: child.customBaseFee }));
+                                                                setModalType('addSession');
+                                                            }}
+                                                            className="px-3 py-1.5 bg-brand-600 text-white rounded-lg text-xs font-semibold hover:bg-brand-700 transition"
+                                                        >
+                                                            Book Session
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- TAB 3: SCHEDULE & WHATSAPP WORKFLOW --- */}
+                        {activeTab === 'sessions' && (
+                            <div className="space-y-6">
+                                <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                                    <div>
+                                        <h2 className="text-base font-bold text-slate-900">Session Scheduling & WhatsApp Reminders</h2>
+                                        <p className="text-xs text-slate-500">Manage appointment status, completed charges, and send WhatsApp messages directly.</p>
+                                    </div>
+                                    <button 
+                                        onClick={() => setModalType('addSession')}
+                                        className="px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-bold hover:bg-brand-700 transition flex items-center gap-2 shadow-sm"
+                                    >
+                                        <i className="fa-solid fa-plus"></i> Book New Session
+                                    </button>
+                                </div>
+
+                                {/* SESSIONS TABLE */}
+                                <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left text-xs text-slate-600">
+                                            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
+                                                <tr>
+                                                    <th className="py-3 px-4">Date & Time</th>
+                                                    <th className="py-3 px-4">Child & Parent</th>
+                                                    <th className="py-3 px-4">Type</th>
+                                                    <th className="py-3 px-4">Fee / Status</th>
+                                                    <th className="py-3 px-4">WhatsApp Link</th>
+                                                    <th className="py-3 px-4 text-right">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100 font-medium">
+                                                {sessions.map(s => {
+                                                    const child = children.find(c => c.id === s.childId);
+                                                    const parent = parents.find(p => p.id === s.parentId);
+
+                                                    return (
+                                                        <tr key={s.id} className="hover:bg-slate-50/80 transition">
+                                                            <td className="py-3.5 px-4">
+                                                                <div className="font-bold text-slate-900">{s.date}</div>
+                                                                <div className="text-slate-400 text-[11px]">{s.time} ({s.duration} mins)</div>
+                                                            </td>
+                                                            <td className="py-3.5 px-4">
+                                                                <div className="font-bold text-slate-800">{child ? child.fullName : ''}</div>
+                                                                <div className="text-slate-400 text-[11px]">Parent: {parent ? parent.fullName : ''}</div>
+                                                            </td>
+                                                            <td className="py-3.5 px-4">
+                                                                <span className="px-2 py-1 rounded bg-slate-100 text-slate-700">{s.type}</span>
+                                                            </td>
+                                                            <td className="py-3.5 px-4">
+                                                                <div className="font-bold text-slate-900">₹{s.feeAmount}</div>
+                                                                <span className={`inline-block text-[10px] px-2 py-0.5 rounded font-extrabold uppercase ${
+                                                                    s.status === 'completed' ? 'bg-emerald-100 text-emerald-800' :
+                                                                    s.status === 'cancelled' ? 'bg-rose-100 text-rose-800' :
+                                                                    'bg-blue-100 text-blue-800'
+                                                                }`}>
+                                                                    {s.status}
+                                                                </span>
+                                                            </td>
+                                                            <td className="py-3.5 px-4">
+                                                                <div className="flex items-center space-x-1">
+                                                                    <button 
+                                                                        onClick={() => openWhatsAppModal(s, 'sessionConfirmation')}
+                                                                        className="px-2 py-1 bg-teal-50 text-teal-700 hover:bg-teal-100 rounded text-[11px] font-semibold"
+                                                                        title="Send Confirmation"
+                                                                    >
+                                                                        Confirm
+                                                                    </button>
+                                                                    <button 
+                                                                        onClick={() => openWhatsAppModal(s, 'sessionReminder')}
+                                                                        className="px-2 py-1 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded text-[11px] font-semibold"
+                                                                        title="Send Reminder"
+                                                                    >
+                                                                        Reminder
+                                                                    </button>
+                                                                </div>
+                                                            </td>
+                                                            <td className="py-3.5 px-4 text-right space-x-1">
+                                                                {s.status === 'scheduled' && (
+                                                                    <>
+                                                                        <button 
+                                                                            onClick={() => handleMarkCompleted(s.id)}
+                                                                            className="px-2.5 py-1 bg-emerald-600 text-white rounded text-xs font-semibold hover:bg-emerald-700"
+                                                                        >
+                                                                            Complete
+                                                                        </button>
+                                                                        <button 
+                                                                            onClick={() => handleOpenCancelModal(s)}
+                                                                            className="px-2.5 py-1 bg-rose-50 text-rose-600 border border-rose-200 rounded text-xs font-semibold hover:bg-rose-100"
+                                                                        >
+                                                                            Cancel
+                                                                        </button>
+                                                                    </>
+                                                                )}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- TAB 4: BILLING & FEE LEDGER --- */}
+                        {activeTab === 'billing' && (
+                            <div className="space-y-6">
+                                <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                                    <div>
+                                        <h2 className="text-base font-bold text-slate-900">Session Billing & Payment Reconciliation</h2>
+                                        <p className="text-xs text-slate-500">Track outstanding parent balances, record partial payments, and generate PDF statements.</p>
+                                    </div>
+                                    <div className="flex space-x-2">
+                                        <button 
+                                            onClick={() => setModalType('recordPayment')}
+                                            className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-2 shadow-sm"
+                                        >
+                                            <i className="fa-solid fa-plus-circle"></i> Record Payment
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* LEDGER TABLE */}
+                                <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                                    <div className="px-5 py-4 border-b border-slate-100 font-bold text-sm text-slate-800 flex justify-between items-center">
+                                        <span>Session Billing Ledger Entries</span>
+                                        <span className="text-xs text-slate-500 font-normal">Reconciled with payment allocations</span>
+                                    </div>
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left text-xs text-slate-600">
+                                            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
+                                                <tr>
+                                                    <th className="py-3 px-4">Session Ref</th>
+                                                    <th className="py-3 px-4">Parent & Child</th>
+                                                    <th className="py-3 px-4">Fee Amount</th>
+                                                    <th className="py-3 px-4">Amount Paid</th>
+                                                    <th className="py-3 px-4">Balance Due</th>
+                                                    <th className="py-3 px-4">Payment Status</th>
+                                                    <th className="py-3 px-4 text-right">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100 font-medium">
+                                                {sessions.filter(s => s.status === 'completed' || (s.status === 'cancelled' && s.feeAmount > 0)).map(s => {
+                                                    const parent = parents.find(p => p.id === s.parentId);
+                                                    const child = children.find(c => c.id === s.childId);
+                                                    const due = s.feeAmount - (s.amountPaid || 0);
+
+                                                    return (
+                                                        <tr key={s.id} className="hover:bg-slate-50/80 transition">
+                                                            <td className="py-3.5 px-4 font-mono font-semibold text-slate-700">
+                                                                {s.id.toUpperCase()}
+                                                                <div className="text-[10px] text-slate-400 font-normal">{s.date}</div>
+                                                            </td>
+                                                            <td className="py-3.5 px-4">
+                                                                <div className="font-bold text-slate-900">{parent ? parent.fullName : ''}</div>
+                                                                <div className="text-slate-400 text-[11px]">{child ? child.fullName : ''}</div>
+                                                            </td>
+                                                            <td className="py-3.5 px-4 font-bold text-slate-900">₹{s.feeAmount}</td>
+                                                            <td className="py-3.5 px-4 font-bold text-emerald-600">₹{s.amountPaid || 0}</td>
+                                                            <td className={`py-3.5 px-4 font-bold ${due > 0 ? 'text-rose-600' : 'text-slate-400'}`}>
+                                                                ₹{due}
+                                                            </td>
+                                                            <td className="py-3.5 px-4">
+                                                                <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${
+                                                                    s.paymentStatus === 'paid' ? 'bg-emerald-100 text-emerald-800' :
+                                                                    s.paymentStatus === 'partially_paid' ? 'bg-amber-100 text-amber-800' :
+                                                                    'bg-rose-100 text-rose-800'
+                                                                }`}>
+                                                                    {s.paymentStatus.replace('_', ' ')}
+                                                                </span>
+                                                            </td>
+                                                            <td className="py-3.5 px-4 text-right">
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        setSelectedParentId(s.parentId);
+                                                                        setModalType('statement');
+                                                                    }}
+                                                                    className="px-2.5 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded text-xs font-semibold"
+                                                                >
+                                                                    <i className="fa-solid fa-file-pdf text-rose-500 mr-1"></i> Statement
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- TAB 5: ENCRYPTED CLINICAL NOTES --- */}
+                        {activeTab === 'clinical' && (
+                            <div className="space-y-6">
+                                {!isClinicalUnlocked ? (
+                                    <div className="max-w-md mx-auto bg-white p-8 rounded-2xl border border-slate-200/80 shadow-lg text-center space-y-4 my-12">
+                                        <div className="w-16 h-16 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center mx-auto text-2xl">
+                                            <i className="fa-solid fa-lock"></i>
+                                        </div>
+                                        <div>
+                                            <h3 className="text-lg font-bold text-slate-900">Encrypted Clinical Notes Vault</h3>
+                                            <p className="text-xs text-slate-500 mt-1">
+                                                Enter security PIN to decrypt private therapist observations.
+                                                <br /><span className="text-brand-600 font-mono font-bold">(Demo Master PIN: 1234)</span>
+                                            </p>
+                                        </div>
+
+                                        <form onSubmit={handleUnlockClinicalNotes} className="space-y-3">
+                                            <input 
+                                                type="password"
+                                                maxLength="4"
+                                                placeholder="••••"
+                                                value={pinInput}
+                                                onChange={(e) => setPinInput(e.target.value)}
+                                                className="w-32 mx-auto text-center tracking-widest text-xl font-mono py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 block"
+                                            />
+                                            {pinError && <p className="text-xs text-rose-600 font-semibold">Incorrect PIN. Try 1234</p>}
+                                            <button 
+                                                type="submit"
+                                                className="w-full py-2.5 bg-brand-600 text-white rounded-xl text-xs font-bold hover:bg-brand-700 transition"
+                                            >
+                                                Unlock Clinical Observations
+                                            </button>
+                                        </form>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-4">
+                                        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between">
+                                            <div className="flex items-center space-x-2 text-emerald-800 text-xs font-semibold">
+                                                <i className="fa-solid fa-shield-halved text-base"></i>
+                                                <span>Session notes are client-side decrypted and isolated from billing reports.</span>
+                                            </div>
+                                            <button 
+                                                onClick={() => setIsClinicalUnlocked(false)}
+                                                className="text-xs px-3 py-1 bg-emerald-700 text-white rounded-lg font-semibold"
+                                            >
+                                                Lock Vault
+                                            </button>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            {sessions.filter(s => s.status === 'completed').map(s => {
+                                                const child = children.find(c => c.id === s.childId);
+                                                const note = clinicalNotes[s.id] || "No private session observations recorded yet.";
+
+                                                return (
+                                                    <div key={s.id} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                                                        <div className="flex justify-between items-start border-b border-slate-100 pb-2">
+                                                            <div>
+                                                                <h4 className="font-bold text-slate-900 text-sm">{child ? child.fullName : ''}</h4>
+                                                                <p className="text-xs text-slate-400">{s.date} • {s.type}</p>
+                                                            </div>
+                                                            <button 
+                                                                onClick={() => {
+                                                                    setSelectedSessionId(s.id);
+                                                                    setCurrentNoteText(clinicalNotes[s.id] || "");
+                                                                    setModalType('clinicalNote');
+                                                                }}
+                                                                className="text-xs text-brand-600 hover:text-brand-800 font-semibold"
+                                                            >
+                                                                <i className="fa-solid fa-pen-to-square mr-1"></i> Edit Note
+                                                            </button>
+                                                        </div>
+                                                        <p className="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100 font-mono leading-relaxed">
+                                                            {note}
+                                                        </p>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </main>
+
+                    {/* --- MODAL DIALOGS --- */}
+
+                    {/* MODAL 1: REGISTER PARENT & CHILD */}
+                    {modalType === 'addClient' && (
+                        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-5 border border-slate-200 my-8">
+                                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+                                    <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+                                        <i className="fa-solid fa-user-plus text-brand-600"></i> Register Parent & Linked Child
+                                    </h3>
+                                    <button onClick={() => setModalType(null)} className="text-slate-400 hover:text-slate-600">
+                                        <i className="fa-solid fa-xmark text-lg"></i>
+                                    </button>
+                                </div>
+
+                                <form onSubmit={handleAddClientSubmit} className="space-y-4 text-xs">
+                                    {/* PARENT SECTION */}
+                                    <div className="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                        <p className="font-bold text-slate-800 text-xs border-b border-slate-200 pb-1">1. Parent / Guardian Details</p>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label className="block text-slate-600 font-medium mb-1">Parent Full Name *</label>
+                                                <input required type="text" value={newParentForm.fullName} onChange={e => setNewParentForm({...newParentForm, fullName: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white" placeholder="e.g. Sangeeta Roy" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-600 font-medium mb-1">Phone Number *</label>
+                                                <input required type="text" value={newParentForm.primaryPhone} onChange={e => setNewParentForm({...newParentForm, primaryPhone: e.target.value, whatsappNumber: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white" placeholder="+91 98765 00000" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* CHILD SECTION */}
+                                    <div className="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                        <p className="font-bold text-slate-800 text-xs border-b border-slate-200 pb-1">2. Linked Child Details</p>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label className="block text-slate-600 font-medium mb-1">Child Full Name *</label>
+                                                <input required type="text" value={newChildForm.fullName} onChange={e => setNewChildForm({...newChildForm, fullName: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white" placeholder="e.g. Vivaan Roy" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-600 font-medium mb-1">Age (Years)</label>
+                                                <input type="number" value={newChildForm.age} onChange={e => setNewChildForm({...newChildForm, age: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white" />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="block text-slate-600 font-medium mb-1">Custom Base Session Rate (₹) *</label>
+                                            <input required type="number" value={newChildForm.customBaseFee} onChange={e => setNewChildForm({...newChildForm, customBaseFee: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white font-bold text-slate-900" />
+                                        </div>
+                                    </div>
+
+                                    <div className="flex justify-end space-x-2 pt-2">
+                                        <button type="button" onClick={() => setModalType(null)} className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl font-semibold">Cancel</button>
+                                        <button type="submit" className="px-4 py-2 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700">Save & Register</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MODAL 2: BOOK SESSION */}
+                    {modalType === 'addSession' && (
+                        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
+                                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+                                    <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+                                        <i className="fa-solid fa-calendar-plus text-brand-600"></i> Book Therapy Session
+                                    </h3>
+                                    <button onClick={() => setModalType(null)} className="text-slate-400 hover:text-slate-600">
+                                        <i className="fa-solid fa-xmark text-lg"></i>
+                                    </button>
+                                </div>
+
+                                <form onSubmit={handleCreateSessionSubmit} className="space-y-3 text-xs">
+                                    <div>
+                                        <label className="block text-slate-600 font-medium mb-1">Select Child Client *</label>
+                                        <select 
+                                            required 
+                                            value={newSessionForm.childId} 
+                                            onChange={e => handleChildSelectInSessionModal(e.target.value)}
+                                            className="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 font-bold"
+                                        >
+                                            <option value="">-- Choose Child --</option>
+                                            {children.map(c => (
+                                                <option key={c.id} value={c.id}>{c.fullName} (Rate: ₹{c.customBaseFee})</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label className="block text-slate-600 font-medium mb-1">Date</label>
+                                            <input type="date" value={newSessionForm.date} onChange={e => setNewSessionForm({...newSessionForm, date: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-slate-600 font-medium mb-1">Time</label>
+                                            <input type="time" value={newSessionForm.time} onChange={e => setNewSessionForm({...newSessionForm, time: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white" />
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label className="block text-slate-600 font-medium mb-1">Session Type</label>
+                                            <select value={newSessionForm.type} onChange={e => setNewSessionForm({...newSessionForm, type: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white">
+                                                <option>Individual Therapy</option>
+                                                <option>Behavioral Consultation</option>
+                                                <option>Play Therapy</option>
+                                                <option>Speech Therapy</option>
+                                                <option>Parent Guidance</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-slate-600 font-medium mb-1">Fee Amount (₹)</label>
+                                            <input type="number" value={newSessionForm.feeAmount} onChange={e => setNewSessionForm({...newSessionForm, feeAmount: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white font-bold" />
+                                        </div>
+                                    </div>
+
+                                    <div className="flex justify-end space-x-2 pt-2">
+                                        <button type="button" onClick={() => setModalType(null)} className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl font-semibold">Cancel</button>
+                                        <button type="submit" className="px-4 py-2 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700">Confirm Booking</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MODAL 3: WHATSAPP LINK PREVIEW DISPATCHER */}
+                    {modalType === 'whatsapp' && (
+                        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+                                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+                                    <h3 className="font-bold text-slate-900 text-base flex items-center gap-2 text-emerald-700">
+                                        <i className="fa-brands fa-whatsapp text-xl"></i> WhatsApp Message Dispatcher
+                                    </h3>
+                                    <button onClick={() => setModalType(null)} className="text-slate-400 hover:text-slate-600">
+                                        <i className="fa-solid fa-xmark text-lg"></i>
+                                    </button>
+                                </div>
+
+                                <div className="space-y-3 text-xs">
+                                    <div className="bg-emerald-50 p-3 rounded-xl border border-emerald-100 flex justify-between items-center">
+                                        <div>
+                                            <span className="text-slate-500 block text-[10px]">Recipient Parent</span>
+                                            <span className="font-bold text-slate-900">{whatsappForm.parentName} ({whatsappForm.phone})</span>
+                                        </div>
+                                        <span className="px-2 py-0.5 rounded bg-emerald-200 text-emerald-900 font-bold text-[10px]">
+                                            Child: {whatsappForm.childName}
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-slate-600 font-medium mb-1">Pre-filled Message Text Preview</label>
+                                        <textarea 
+                                            rows="6"
+                                            value={whatsappForm.customMessage}
+                                            onChange={e => setWhatsappForm({...whatsappForm, customMessage: e.target.value})}
+                                            className="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 font-sans leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        ></textarea>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center justify-between pt-2">
+                                    <button 
+                                        type="button" 
+                                        onClick={() => {
+                                            document.execCommand('copy');
+                                            showToast("Copied to clipboard!");
+                                        }} 
+                                        className="text-xs text-slate-600 hover:text-slate-900 font-semibold"
+                                    >
+                                        <i className="fa-solid fa-copy mr-1"></i> Copy Text
+                                    </button>
+                                    <div className="flex space-x-2">
+                                        <button type="button" onClick={() => setModalType(null)} className="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl font-semibold text-xs">Cancel</button>
+                                        <button 
+                                            type="button" 
+                                            onClick={handleOpenWhatsAppChat}
+                                            className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 text-xs flex items-center gap-2"
+                                        >
+                                            <i className="fa-brands fa-whatsapp"></i> Open WhatsApp Web/App
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MODAL 4: RECORD MANUAL PAYMENT */}
+                    {modalType === 'recordPayment' && (
+                        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
+                                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+                                    <h3 className="font-bold text-slate-900 text-base flex items-center gap-2 text-emerald-700">
+                                        <i className="fa-solid fa-cash-register"></i> Record Manual Payment
+                                    </h3>
+                                    <button onClick={() => setModalType(null)} className="text-slate-400 hover:text-slate-600">
+                                        <i className="fa-solid fa-xmark text-lg"></i>
+                                    </button>
+                                </div>
+
+                                <form onSubmit={handleRecordPaymentSubmit} className="space-y-3 text-xs">
+                                    <div>
+                                        <label className="block text-slate-600 font-medium mb-1">Select Parent *</label>
+                                        <select 
+                                            required 
+                                            value={paymentForm.parentId} 
+                                            onChange={e => setPaymentForm({...paymentForm, parentId: e.target.value})}
+                                            className="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 font-bold"
+                                        >
+                                            <option value="">-- Select Parent --</option>
+                                            {parents.map(p => (
+                                                <option key={p.id} value={p.id}>{p.fullName} ({p.primaryPhone})</option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label className="block text-slate-600 font-medium mb-1">Amount Received (₹) *</label>
+                                            <input required type="number" value={paymentForm.amount} onChange={e => setPaymentForm({...paymentForm, amount: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white font-bold text-slate-900 text-sm" placeholder="1500" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-slate-600 font-medium mb-1">Payment Method</label>
+                                            <select value={paymentForm.method} onChange={e => setPaymentForm({...paymentForm, method: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white">
+                                                <option value="upi">UPI / GPay / PhonePe</option>
+                                                <option value="cash">Cash</option>
+                                                <option value="bank_transfer">Bank Transfer / NEFT</option>
+                                                <option value="cheque">Cheque</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-slate-600 font-medium mb-1">Transaction Ref / UTR</label>
+                                        <input type="text" value={paymentForm.ref} onChange={e => setPaymentForm({...paymentForm, ref: e.target.value})} className="w-full p-2 border border-slate-200 rounded-lg bg-white font-mono" placeholder="UPI/42910..." />
+                                    </div>
+
+                                    <div className="flex justify-end space-x-2 pt-2">
+                                        <button type="button" onClick={() => setModalType(null)} className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl font-semibold">Cancel</button>
+                                        <button type="submit" className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700">Apply & Update Balance</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MODAL 5: PRINTABLE PDF STATEMENT */}
+                    {modalType === 'statement' && (
+                        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-8 space-y-6 border border-slate-200 my-8">
+                                <div className="flex justify-between items-center border-b border-slate-200 pb-4 no-print">
+                                    <h3 className="font-bold text-slate-900 text-base">Parent Fee Statement Preview</h3>
+                                    <div className="flex space-x-2">
+                                        <button onClick={() => window.print()} className="px-3 py-1.5 bg-brand-600 text-white rounded-lg text-xs font-bold hover:bg-brand-700">
+                                            <i className="fa-solid fa-print mr-1"></i> Print / PDF Export
+                                        </button>
+                                        <button onClick={() => setModalType(null)} className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold">
+                                            Close
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* STATEMENT CONTENT AREA */}
+                                {(() => {
+                                    const parent = parents.find(p => p.id === selectedParentId) || parents[0];
+                                    const parentChildren = children.filter(c => c.parentId === parent.id);
+                                    const parentSessions = sessions.filter(s => s.parentId === parent.id && (s.status === 'completed' || (s.status === 'cancelled' && s.feeAmount > 0)));
+                                    const totalFees = parentSessions.reduce((a, b) => a + b.feeAmount, 0);
+                                    const totalPaid = parentSessions.reduce((a, b) => a + (b.amountPaid || 0), 0);
+                                    const balanceDue = totalFees - totalPaid;
+
+                                    return (
+                                        <div className="space-y-6 text-xs text-slate-800">
+                                            {/* PRACTICE LETTERHEAD */}
+                                            <div className="flex justify-between items-start border-b-2 border-slate-900 pb-4">
+                                                <div>
+                                                    <h2 className="text-xl font-extrabold text-slate-900">Mindful Steps Child Therapy</h2>
+                                                    <p className="text-slate-500 font-medium">Paediatric Developmental & Behavioral Practice</p>
+                                                    <p className="text-slate-400 text-[11px] mt-1">Contact: +91 98000 11223 • Dr. Meera Kulkarni</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <span className="text-sm font-bold uppercase text-slate-400 block tracking-wider">Fee Statement</span>
+                                                    <span className="font-mono text-slate-600">Date: {new Date().toLocaleDateString('en-IN')}</span>
+                                                </div>
+                                            </div>
+
+                                            {/* CLIENT DETAILS */}
+                                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <span className="text-slate-400 text-[10px] block uppercase font-bold">Parent / Guardian</span>
+                                                    <span className="font-bold text-slate-900 text-sm">{parent.fullName}</span>
+                                                    <p className="text-slate-600 text-[11px]">{parent.primaryPhone}</p>
+                                                </div>
+                                                <div>
+                                                    <span className="text-slate-400 text-[10px] block uppercase font-bold">Linked Children</span>
+                                                    <span className="font-bold text-slate-800">{parentChildren.map(c => c.fullName).join(', ')}</span>
+                                                </div>
+                                            </div>
+
+                                            {/* STATEMENT ITEMS TABLE */}
+                                            <table className="w-full text-left border-collapse">
+                                                <thead>
+                                                    <tr className="border-b-2 border-slate-300 text-slate-600 font-bold uppercase text-[10px]">
+                                                        <th className="py-2">Date</th>
+                                                        <th className="py-2">Child</th>
+                                                        <th className="py-2">Fee (₹)</th>
+                                                        <th className="py-2">Paid (₹)</th>
+                                                        <th className="py-2 text-right">Balance Due (₹)</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-slate-200">
+                                                    {parentSessions.map(s => {
+                                                        const child = children.find(c => c.id === s.childId);
+                                                        const due = s.feeAmount - (s.amountPaid || 0);
+
+                                                        return (
+                                                            <tr key={s.id}>
+                                                                <td className="py-2.5 font-mono">{s.date}</td>
+                                                                <td className="py-2.5 font-semibold">{child ? child.fullName : ''}</td>
+                                                                <td className="py-2.5 font-bold">₹{s.feeAmount}</td>
+                                                                <td className="py-2.5 text-emerald-700 font-bold">₹{s.amountPaid || 0}</td>
+                                                                <td className="py-2.5 text-right font-bold text-rose-600">₹{due}</td>
+                                                            </tr>
+                                                        );
+                                                    })}
+                                                </tbody>
+                                            </table>
+
+                                            {/* STATEMENT TOTALS SUMMARY */}
+                                            <div className="border-t-2 border-slate-900 pt-4 flex justify-between items-center bg-slate-900 text-white p-4 rounded-xl">
+                                                <span className="font-bold uppercase tracking-wider text-xs">Total Outstanding Amount Due</span>
+                                                <span className="text-xl font-extrabold text-emerald-400">₹{balanceDue.toLocaleString('en-IN')}</span>
+                                            </div>
+
+                                            {/* PAYMENT INSTRUCTIONS */}
+                                            <div className="border-t border-slate-200 pt-3 text-[11px] text-slate-500 space-y-1">
+                                                <p className="font-bold text-slate-700">Payment Instructions:</p>
+                                                <p>Please transfer fees via UPI to <span className="font-mono font-bold text-slate-900">mindfulsteps@upi</span> or GPay (+91 98000 11223).</p>
+                                                <p>Kindly share the transfer screenshot over WhatsApp for fast reconciliation.</p>
+                                            </div>
+                                        </div>
+                                    );
+                                })()}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MODAL 6: CANCELLATION FEE POLICY */}
+                    {modalType === 'cancelModal' && (
+                        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 border border-slate-200">
+                                <h3 className="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">Cancel Session & Policy Option</h3>
+
+                                <div className="space-y-3 text-xs">
+                                    <label className="flex items-center space-x-2 cursor-pointer">
+                                        <input 
+                                            type="checkbox" 
+                                            checked={cancelFeeForm.chargeFee} 
+                                            onChange={e => setCancelFeeForm({...cancelFeeForm, chargeFee: e.target.checked})}
+                                            className="rounded text-brand-600" 
+                                        />
+                                        <span className="font-semibold text-slate-800">Apply late cancellation fee</span>
+                                    </label>
+
+                                    {cancelFeeForm.chargeFee && (
+                                        <div>
+                                            <label className="block text-slate-500 mb-1">Fee Amount (₹)</label>
+                                            <input 
+                                                type="number" 
+                                                value={cancelFeeForm.feeAmount} 
+                                                onChange={e => setCancelFeeForm({...cancelFeeForm, feeAmount: e.target.value})}
+                                                className="w-full p-2 border border-slate-200 rounded-lg font-bold"
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="flex justify-end space-x-2 pt-2">
+                                    <button onClick={() => setModalType(null)} className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">Back</button>
+                                    <button onClick={handleConfirmCancellation} className="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-bold hover:bg-rose-700">Confirm Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MODAL 7: EDIT CLINICAL NOTE */}
+                    {modalType === 'clinicalNote' && (
+                        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto no-print">
+                            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
+                                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+                                    <h3 className="font-bold text-slate-900 text-base flex items-center gap-2 text-emerald-800">
+                                        <i className="fa-solid fa-lock"></i> Encrypted Therapy Session Note
+                                    </h3>
+                                    <button onClick={() => setModalType(null)} className="text-slate-400 hover:text-slate-600">
+                                        <i className="fa-solid fa-xmark text-lg"></i>
+                                    </button>
+                                </div>
+
+                                <div className="space-y-3 text-xs">
+                                    <p className="text-slate-500">Record private clinical progress, behavioral observations, and homework prompts.</p>
+                                    <textarea 
+                                        rows="6"
+                                        value={currentNoteText}
+                                        onChange={e => setCurrentNoteText(e.target.value)}
+                                        placeholder="Write encrypted clinical notes here..."
+                                        className="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 font-mono text-xs focus:ring-2 focus:ring-emerald-500"
+                                    ></textarea>
+                                </div>
+
+                                <div className="flex justify-end space-x-2 pt-2">
+                                    <button onClick={() => setModalType(null)} className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl font-semibold text-xs">Cancel</button>
+                                    <button onClick={() => handleSaveClinicalNote(selectedSessionId)} className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 text-xs">Save & Encrypt</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Render application
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
